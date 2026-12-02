@@ -147,8 +147,8 @@ def run_batch(pid, prompt, tokens, parallel, cache=False):
 def start_server(name, output):
     quant, layers = CONFIGS[name]
     model = f"models/qwen2.5-0.5b-instruct-{quant}.gguf"
-    slots = output / "logs" / "slots"
-    slots.mkdir(parents=True, exist_ok=True)
+    logs = output / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
 
     command = [
         "bash", "run_server.sh", "-m", model,
@@ -156,14 +156,14 @@ def start_server(name, output):
         "-c", "12288", "-np", "3", "-ngl", str(layers),
         "-t", "8", "-tb", "8", "-b", "512", "-ub", "512",
         "-fa", "off", "-ctk", "f16", "-ctv", "f16",
-        "--no-webui", "--slot-save-path", str(slots),
+        "--no-webui", "--slot-save-path", str(logs),
     ]
     env = os.environ.copy()
     if layers == 0:
         command += ["--device", "none"]
         env["CUDA_VISIBLE_DEVICES"] = ""
 
-    log = (output / "logs" / f"{name}.log").open("w")
+    log = (logs / f"{name}.log").open("w")
     process = subprocess.Popen(command, stdout=log, stderr=log, env=env)
     info = {"name": name, "model": model, "command": command}
     return process, log, info
@@ -205,9 +205,9 @@ def run_cases(process, name, prompts, repeats, output):
                 rows.append({**tags, "slot": slot, **row})
             groups.append({**tags, **group})
 
-        save_csv(output / f"raw_{name}.csv", rows)
-        save_csv(output / f"groups_{name}.csv", groups)
         print(name, case_name, "done", flush=True)
+    save_csv(output / f"raw_{name}.csv", rows)
+    save_csv(output / f"groups_{name}.csv", groups)
 
 
 def run_cache(process, name, prompt, output):
@@ -254,7 +254,7 @@ def main():
         parser.error("At least 3 repeats are required")
 
     output = Path("results")
-    (output / "logs").mkdir(parents=True, exist_ok=True)
+    output.mkdir(exist_ok=True)
     for name in args.configs:
         save_json(output / f"system_{name}.json", system_info())
         run_config(name, args.repeats, output)
