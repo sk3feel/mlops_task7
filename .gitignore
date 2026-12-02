@@ -3,3 +3,4 @@ models/
 __pycache__/
 results/logs/
 *.zip
+task.txt

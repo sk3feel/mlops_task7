@@ -122,8 +122,6 @@ def main():
         cache.extend(build_cache(name, cached))
 
     save_csv(output / "summary.csv", summary)
-    save_csv(output / "memory.csv", memory)
-    save_csv(output / "cache.csv", cache)
 
     save_markdown(output / "summary.md", table_view(summary, "median"))
     save_markdown(output / "means.md", table_view(summary, "mean"))
