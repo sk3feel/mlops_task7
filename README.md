@@ -4,7 +4,15 @@
 
 Железо: Ryzen 7 7800X3D, RTX 3060 12 ГБ, 15,2 ГиБ RAM в WSL2. Движок 0.4.1-dev, build 11000, commit 60199339b, CUDA 12.8.
 
-Нужны Ubuntu 22.04+ x86_64 или WSL2 с Ubuntu, Python 3.10+, curl, tar, dpkg-deb и драйвер NVIDIA с поддержкой CUDA 12.8. Python-пакеты не нужны. Библиотеки скачиваются локально в `.tools`, системные файлы не меняются.
+Файлы моделей находятся в `models`. Полные команды запуска и версии сохранены в `results/cpu_q4.json`, `results/gpu_q4.json` и `results/gpu_q8.json`.
+
+| Конфигурация | Квант | Файл | -ngl |
+| --- | --- | --- | --- |
+| cpu_q4 | Q4_K_M | qwen2.5-0.5b-instruct-q4_k_m.gguf | 0 |
+| gpu_q4 | Q4_K_M | qwen2.5-0.5b-instruct-q4_k_m.gguf | 99, все слои |
+| gpu_q8 | Q8_0 | qwen2.5-0.5b-instruct-q8_0.gguf | 99, все слои |
+
+Нужны Ubuntu 22.04+ x86_64 или WSL2 с Ubuntu, Python 3.10+, curl, tar, dpkg-deb, libgomp1 и драйвер NVIDIA с поддержкой CUDA 12.8. Python-пакеты не нужны. Библиотеки скачиваются локально в `.tools`, системные файлы не меняются.
 
 ```bash
 bash setup.sh
